@@ -96,6 +96,30 @@ class TestDataValidator(unittest.TestCase):
         report = validator.validate(self._sample_df())
         self.assertIn("age", report["violations"])
 
+    def test_nonnumeric_value_violates_numeric_bounds(self):
+        df = pd.DataFrame({"quantity": ["not-a-number", "0", "2", "11", None]})
+        validator = DataValidator({"quantity": {"min_value": 1, "max_value": 10}})
+
+        report = validator.validate(df)
+
+        self.assertFalse(report["passed"])
+        self.assertEqual(
+            report["violations"]["quantity"],
+            [
+                "1 value(s) are not numeric",
+                "1 value(s) below min (1)",
+                "1 value(s) above max (10)",
+            ],
+        )
+
+    def test_numeric_bounds_allow_optional_null_values(self):
+        df = pd.DataFrame({"quantity": [2, None]})
+        validator = DataValidator({"quantity": {"min_value": 1, "max_value": 10}})
+
+        report = validator.validate(df)
+
+        self.assertTrue(report["passed"])
+
     def test_allowed_values_violation(self):
         rules = {"status": {"allowed_values": ["active", "inactive"]}}
         validator = DataValidator(rules)
