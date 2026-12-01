@@ -66,6 +66,13 @@ class DataValidator:
 
             # min_value / max_value
             numeric = pd.to_numeric(series, errors="coerce")
+            if "min_value" in col_rules or "max_value" in col_rules:
+                non_numeric = int((series.notna() & numeric.isna()).sum())
+                if non_numeric:
+                    col_violations.append(
+                        f"{non_numeric} value(s) are not numeric"
+                    )
+
             if "min_value" in col_rules:
                 below = (numeric < col_rules["min_value"]).sum()
                 if below:
